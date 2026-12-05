@@ -1,0 +1,1 @@
+{"description":"Interactive multilayer perceptron visualizer implemented from scratch","license":"MIT","name":"neural-network-visualizer","scripts":{"example":"node examples/train-xor.mjs","test":"node --test"},"type":"module","version":"1.0.0"}
