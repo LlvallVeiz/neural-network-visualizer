@@ -29,13 +29,15 @@ p { color: var(--muted); line-height: 1.6; }
   padding: 20px;
   box-shadow: 0 24px 70px rgba(0,0,0,.28);
 }
-.controls { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 16px; align-items: end; margin: 28px 0; }
-label { display: grid; gap: 8px; color: var(--muted); font-size: .9rem; }
+.controls { display: grid; grid-template-columns: repeat(5, minmax(140px, 1fr)); gap: 16px; align-items: end; margin: 28px 0; }
+label { display: grid; gap: 8px; color: var(--muted); font-size: .9rem; min-width: 0; }
 input, select, button {
+  width: 100%; min-width: 0;
   border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px;
   background: #08101f; color: var(--text); font: inherit;
 }
 .buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.buttons button { width: auto; }
 button { cursor: pointer; background: #16264a; font-weight: 700; }
 button:hover { background: #1d3263; }
 .metrics { grid-column: 1 / -1; display: flex; gap: 22px; flex-wrap: wrap; color: var(--muted); }

@@ -9,7 +9,7 @@ The idea is simple: a neural network is not magic. It is matrices, nonlinear fun
 - Multilayer perceptron implemented from scratch in JavaScript.
 - Backpropagation with analytic gradients verified against finite differences in tests.
 - Three two-dimensional datasets: XOR clusters, circle, and spiral.
-- Adjustable hidden-unit count, activation function, and learning rate.
+- Adjustable architecture presets, hidden-unit count, activation function, and learning rate.
 - Live network graph with pink positive weights and cyan negative weights.
 - Live decision-boundary heatmap and training-point overlay.
 - Loss curve, epoch counter, loss value, and accuracy readout.

@@ -2,6 +2,7 @@ import { DATASETS, NeuralNetwork } from './neural-network.js';
 
 const elements = {
   dataset: document.querySelector('#dataset'),
+  architecture: document.querySelector('#architecture'),
   hiddenUnits: document.querySelector('#hiddenUnits'),
   activation: document.querySelector('#activation'),
   learningRate: document.querySelector('#learningRate'),
@@ -23,14 +24,29 @@ let running = false;
 let losses = [];
 let animationFrame;
 
+function layerSizesForArchitecture() {
+  const hidden = Math.max(2, Math.min(24, Number(elements.hiddenUnits.value) || 8));
+  if (elements.architecture.value === 'deep') return [2, 16, 16, 16, 16, 1];
+  if (elements.architecture.value === 'wide') return [2, 24, 24, 1];
+  return [2, hidden, 1];
+}
+
 function reset() {
-  const hidden = Math.max(2, Math.min(16, Number(elements.hiddenUnits.value) || 8));
-  network = new NeuralNetwork([2, hidden, 1], { seed: 42, activation: elements.activation.value });
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('arch')) elements.architecture.value = params.get('arch');
+  if (params.has('dataset')) elements.dataset.value = params.get('dataset');
+  network = new NeuralNetwork(layerSizesForArchitecture(), { seed: 42, activation: elements.activation.value });
   dataset = DATASETS[elements.dataset.value]();
   epoch = 0;
   losses = [];
   running = false;
   elements.trainButton.textContent = 'Train';
+  const initialEpochs = Math.max(0, Math.min(600, Number(params.get('epochs')) || 0));
+  for (let i = 0; i < initialEpochs; i += 1) {
+    const metrics = network.trainEpoch(dataset, Number(elements.learningRate.value) || 0.35);
+    epoch += 1;
+    losses.push(metrics.loss);
+  }
   update();
 }
 
@@ -81,11 +97,15 @@ function drawNetwork() {
       for (let j = 0; j < network.weights[layer][i].length; j += 1) {
         const weight = network.weights[layer][i][j];
         const strength = Math.min(1, Math.abs(weight) / 2.4);
+        const from = positions[layer][i];
+        const to = positions[layer + 1][j];
+        const midX = (from.x + to.x) / 2;
+        const bend = (to.y - from.y) * 0.18;
         ctx.beginPath();
-        ctx.moveTo(positions[layer][i].x, positions[layer][i].y);
-        ctx.lineTo(positions[layer + 1][j].x, positions[layer + 1][j].y);
-        ctx.strokeStyle = weight >= 0 ? `rgba(255,79,163,${0.08 + strength * 0.55})` : `rgba(57,213,232,${0.08 + strength * 0.55})`;
-        ctx.lineWidth = 0.6 + strength * 2.6;
+        ctx.moveTo(from.x, from.y);
+        ctx.quadraticCurveTo(midX, (from.y + to.y) / 2 + bend, to.x, to.y);
+        ctx.strokeStyle = weight >= 0 ? `rgba(255,79,163,${0.05 + strength * 0.5})` : `rgba(57,213,232,${0.05 + strength * 0.5})`;
+        ctx.lineWidth = 0.45 + strength * 2.2;
         ctx.stroke();
       }
     }
@@ -96,7 +116,7 @@ function drawNetwork() {
       const activation = probe.activations[layer][index];
       const normalized = layer === 0 ? (activation + 1) / 2 : Math.max(0, Math.min(1, activation));
       ctx.beginPath();
-      ctx.arc(position.x, position.y, 11, 0, Math.PI * 2);
+      ctx.arc(position.x, position.y, Math.max(...network.layerSizes) > 12 ? 6 : 11, 0, Math.PI * 2);
       ctx.fillStyle = normalized > 0.55 ? '#ff4fa3' : '#39d5e8';
       ctx.globalAlpha = 0.35 + normalized * 0.65;
       ctx.fill();
@@ -158,6 +178,6 @@ elements.trainButton.addEventListener('click', () => {
 });
 elements.stepButton.addEventListener('click', trainStep);
 elements.resetButton.addEventListener('click', reset);
-for (const element of [elements.dataset, elements.hiddenUnits, elements.activation]) element.addEventListener('change', reset);
+for (const element of [elements.dataset, elements.architecture, elements.hiddenUnits, elements.activation]) element.addEventListener('change', reset);
 
 reset();
